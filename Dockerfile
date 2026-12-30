@@ -8,7 +8,12 @@ COPY --chmod=755 <<EOF ${CARGO_HOME}/bin/rlldriver-aarch64-unknown-linux-gnu-ld
 #!/bin/bash
 exec ${CARGO_HOME}../toolchains/${DOCKER_RUST_VERSION}-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld -flavor ld \\
     --sysroot /usr/xcc/aarch64-unknown-linux-gnu/aarch64-unknown-linux-gnu/sysroot -L =/usr/lib -L =/lib \\
-    -L /usr/xcc/aarch64-unknown-linux-gnu/lib/gcc/aarch64-unknown-linux-gnu/10.3.0/ "\$@"
+    -L /usr/xcc/aarch64-unknown-linux-gnu/lib/gcc/aarch64-unknown-linux-gnu/10.3.0/ \\
+    -dynamic-linker /lib/ld-linux-aarch64.so.1 \\
+    /usr/xcc/aarch64-unknown-linux-gnu/aarch64-unknown-linux-gnu/sysroot/usr/lib/Scrt1.o \\
+    /usr/xcc/aarch64-unknown-linux-gnu/aarch64-unknown-linux-gnu/sysroot/usr/lib/crti.o \\
+    /usr/xcc/aarch64-unknown-linux-gnu/aarch64-unknown-linux-gnu/sysroot/usr/lib/crtn.o \\
+    "\$@"
 EOF
 ENV CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=rlldriver-aarch64-unknown-linux-gnu-ld
 COPY --chmod=755 <<EOF ${CARGO_HOME}/bin/rlldriver-x86_64-w64-mingw32-ld
